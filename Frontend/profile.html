@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Marketplace</title>
+    <link rel="stylesheet" href="src/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>Marketplace</h2>
+            </div>
+            
+            <div class="nav-search">
+                <input type="text" placeholder="Search products...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Home</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+            
+            <div class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <section class="profile-section">
+            <div class="profile-header">
+                <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+                <p>Manage your account information and view order history</p>
+            </div>
+            
+            <div class="profile-tabs">
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="showProfileTab('profile')">Profile</button>
+                    <button class="tab-btn" onclick="showProfileTab('orders')">My Orders</button>
+                </div>
+                
+                <div class="tab-content">
+                    <div id="profile-tab" class="tab-pane active">
+                        <div class="profile-card">
+                            <h2><i class="fas fa-user-edit"></i> Personal Information</h2>
+                            <form onsubmit="event.preventDefault(); updateProfile();" class="profile-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="userName">Full Name</label>
+                                        <input type="text" id="userName" placeholder="Enter your full name" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="userEmail">Email Address</label>
+                                        <input type="email" id="userEmail" readonly class="readonly-input">
+                                        <small>Email cannot be changed</small>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="userAddress">Address</label>
+                                    <textarea id="userAddress" rows="3" placeholder="Enter your complete address"></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> Update Profile
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div id="orders-tab" class="tab-pane">
+                        <div class="orders-header">
+                            <h2><i class="fas fa-shopping-bag"></i> Order History</h2>
+                            <p>Track and manage your orders</p>
+                        </div>
+                        <div id="ordersList" class="orders-container">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #ccc; margin-bottom: 1rem;"></i>
+                                <p>Loading your orders...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="src/js/profile.js"></script>
+</body>
+</html>

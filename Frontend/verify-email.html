@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - Marketplace</title>
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-container">
+            <h2>Email Verification</h2>
+            <div id="verification-message">
+                <p>Verifying your email...</p>
+            </div>
+            <button id="verify-btn" onclick="verifyEmail()" style="display: none;">Verify Email</button>
+            <a href="index.html" id="home-link" style="display: none;">Return to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (!token) {
+            document.getElementById('verification-message').innerHTML = '<p style="color: red;">Invalid verification link.</p>';
+            document.getElementById('home-link').style.display = 'block';
+        } else {
+            document.getElementById('verify-btn').style.display = 'block';
+            document.getElementById('verification-message').innerHTML = '<p>Click the button below to verify your email address:</p>';
+        }
+
+        async function verifyEmail() {
+            try {
+                const response = await fetch(`/api/auth/verify-email/${token}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('verification-message').innerHTML = '<p style="color: green;">Email verified successfully! You can now log in.</p>';
+                    document.getElementById('verify-btn').style.display = 'none';
+                    document.getElementById('home-link').style.display = 'block';
+                } else {
+                    document.getElementById('verification-message').innerHTML = `<p style="color: red;">${data.message}</p>`;
+                    document.getElementById('verify-btn').style.display = 'none';
+                    document.getElementById('home-link').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('verification-message').innerHTML = '<p style="color: red;">Verification failed. Please try again.</p>';
+                document.getElementById('home-link').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

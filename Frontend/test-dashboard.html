@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test</title>
+    <link rel="stylesheet" href="src/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div style="padding: 2rem;">
+        <h1>Dashboard Test</h1>
+        <button id="loginBtn" class="btn btn-primary">Login as Admin</button>
+        <button id="dashboardBtn" class="btn btn-secondary" disabled>Load Dashboard</button>
+        <div id="status" style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 4px;"></div>
+        
+        <div id="dashboardPage" class="page">
+            <!-- Dashboard content will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // Global variables
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+
+        // Utility functions
+        const showLoading = () => {
+            document.getElementById('loadingSpinner').style.display = 'flex';
+        };
+
+        const hideLoading = () => {
+            document.getElementById('loadingSpinner').style.display = 'none';
+        };
+
+        const showToast = (message, type = 'info') => {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        };
+
+        const makeRequest = async (url, options = {}) => {
+            const token = localStorage.getItem('token');
+            
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token && { Authorization: `Bearer ${token}` })
+                }
+            };
+            
+            const finalOptions = {
+                ...defaultOptions,
+                ...options,
+                headers: {
+                    ...defaultOptions.headers,
+                    ...options.headers
+                }
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}${url}`, finalOptions);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Request failed');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Request error:', error);
+                throw error;
+            }
+        };
+
+        // Login function
+        const loginAsAdmin = async () => {
+            try {
+                showLoading();
+                const response = await makeRequest('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email: 'admin@marketplace.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                localStorage.setItem('token', response.token);
+                currentUser = response.user;
+                
+                document.getElementById('status').innerHTML = `
+                    <strong>Login Successful!</strong><br>
+                    User: ${currentUser.name}<br>
+                    Role: ${currentUser.role}<br>
+                    Email: ${currentUser.email}
+                `;
+                
+                document.getElementById('dashboardBtn').disabled = false;
+                showToast('Login successful!', 'success');
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showToast('Login failed: ' + error.message, 'error');
+                document.getElementById('status').innerHTML = `<strong>Login Failed:</strong> ${error.message}`;
+            }
+        };
+
+        // Test dashboard loading
+        const testDashboard = async () => {
+            if (!currentUser) {
+                showToast('Please login first', 'error');
+                return;
+            }
+
+            try {
+                showLoading();
+                console.log('Testing dashboard for user:', currentUser);
+                
+                // Test admin dashboard endpoint
+                const dashboardData = await makeRequest('/admin/dashboard');
+                console.log('Dashboard data received:', dashboardData);
+                
+                document.getElementById('dashboardPage').innerHTML = `
+                    <div class="dashboard-content">
+                        <h2>Admin Dashboard Test</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>${dashboardData.stats.totalUsers}</h3>
+                                <p>Total Users</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3>${dashboardData.stats.totalVendors}</h3>
+                                <p>Total Vendors</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3>${dashboardData.stats.totalProducts}</h3>
+                                <p>Total Products</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3>${dashboardData.stats.totalOrders}</h3>
+                                <p>Total Orders</p>
+                            </div>
+                        </div>
+                        <pre style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-top: 1rem;">
+${JSON.stringify(dashboardData, null, 2)}
+                        </pre>
+                    </div>
+                `;
+                
+                document.getElementById('status').innerHTML = `
+                    <strong>Dashboard Loaded Successfully!</strong><br>
+                    Stats: ${dashboardData.stats.totalUsers} users, ${dashboardData.stats.totalVendors} vendors
+                `;
+                
+                showToast('Dashboard loaded successfully!', 'success');
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                console.error('Dashboard test failed:', error);
+                showToast('Dashboard failed: ' + error.message, 'error');
+                document.getElementById('status').innerHTML = `<strong>Dashboard Failed:</strong> ${error.message}`;
+                
+                document.getElementById('dashboardPage').innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Dashboard Loading Error</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        };
+
+        // Event listeners
+        document.getElementById('loginBtn').addEventListener('click', loginAsAdmin);
+        document.getElementById('dashboardBtn').addEventListener('click', testDashboard);
+
+        // Check for existing token on load
+        window.addEventListener('load', async () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const userData = await makeRequest('/auth/me');
+                    currentUser = userData.user;
+                    document.getElementById('status').innerHTML = `
+                        <strong>Already Logged In!</strong><br>
+                        User: ${currentUser.name}<br>
+                        Role: ${currentUser.role}
+                    `;
+                    document.getElementById('dashboardBtn').disabled = false;
+                } catch (error) {
+                    localStorage.removeItem('token');
+                    console.error('Token validation failed:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
