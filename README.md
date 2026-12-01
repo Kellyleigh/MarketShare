@@ -246,7 +246,7 @@ Before deploying or sharing the project publicly:
 
 ## 👩‍💻 Author
 
-**Kelly England(Fourie)**  
+**Kelly-Leigh England(Fourie)**  
 GitHub: [@Kellyleigh](https://github.com/Kellyleigh)
 
 ---
